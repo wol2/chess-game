@@ -133,6 +133,7 @@ function findLegalMove(s, from, to) { return legalMoves(s, from).find(m => m.to 
 function initUI() {
   let state = initialState();
   let selected = null, selectedMoves = [], lastMove = null, promoPending = null, flipped = false, started = false;
+  let audioCtx = null, musicTimer = null, musicOn = false, musicStep = 0;
   const boardEl = document.getElementById("board");
   const statusEl = document.getElementById("status");
   const turnEl = document.getElementById("turnLabel");
@@ -141,9 +142,36 @@ function initUI() {
   const flipBtn = document.getElementById("flipBtn");
   const promoEl = document.getElementById("promo");
   const promoBtns = document.getElementById("promoBtns");
+  const musicBtn = document.getElementById("musicBtn");
   const capHTML = (list, cls) => list.length
     ? list.slice().sort((a, b) => VALUES[b] - VALUES[a]).map(t => `<span class="${cls}">${GLYPH[t]}</span>`).join(" ")
     : "-";
+
+
+  // shortcut: WebAudio arpeggio loop, no audio file; upgrade = <audio loop> when a real track file is provided.
+  const NOTES = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+  function playNote() {
+    const t0 = audioCtx.currentTime;
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = NOTES[musicStep++ % NOTES.length];
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.85);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + 0.9);
+  }
+  function toggleMusic() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { statusEl.textContent = '이 브라우저는 배경음악을 지원하지 않습니다.'; return; }
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicOn = !musicOn;
+    musicBtn.setAttribute('aria-pressed', String(musicOn));
+    musicBtn.textContent = musicOn ? '🎵 배경음악 끄기' : '🎵 배경음악 켜기';
+    if (musicOn) { playNote(); musicTimer = setInterval(playNote, 900); }
+    else { clearInterval(musicTimer); musicTimer = null; }
+  }
 
   function render() {
     const st = gameStatus(state);
@@ -202,6 +230,7 @@ function initUI() {
 
   function onSquare(i) {
     if (promoPending) return;
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     if (selected === null) {
       const ms = legalMoves(state, i);
       if (!ms.length) return;
@@ -218,6 +247,7 @@ function initUI() {
     state = initialState(); started = false; selected = null; selectedMoves = []; lastMove = null; promoPending = null; promoEl.hidden = true; render();
   });
   flipBtn.addEventListener("click", () => { if (started) return; flipped = !flipped; render(); });
+  musicBtn.addEventListener("click", toggleMusic);
   render();
 }
 if (typeof module !== "undefined") module.exports = { initialState, legalMoves, allLegal, applyMove, gameStatus, findLegalMove, sqIndex, isAttacked };
