@@ -38,5 +38,6 @@ body{margin:0;min-height:100dvh;display:flex;justify-content:center;align-items:
 .btn:active:not(:disabled){transform:scale(.98)}
 .btn:disabled{opacity:.4;cursor:default}.btn:focus-visible{outline:2px solid #ffd664;outline-offset:2px}
 .btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.credit{color:#7f8b96;font-size:11px;line-height:1.5;margin:2px 2px 0}.credit a{color:#a9b4be}
 .hint{color:#a9b4be;font-size:13px;line-height:1.6;margin:16px 0 0}
 @media(max-width:900px){.layout{flex-direction:column;align-items:center}.panel{width:min(584px,94vw);flex:none}}
