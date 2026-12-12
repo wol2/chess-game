@@ -1,13 +1,42 @@
-#board {
-    display: grid;
-    grid-template-columns: repeat(8, 50px);
-    grid-template-rows: repeat(8, 50px);
-    border: 2px solid #333;
-    width: 400px;
-}
-.square {
-    width: 50px;
-    height: 50px;
-}
-.white { background-color: #eee; }
-.black { background-color: #777; }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;background:radial-gradient(900px 520px at 15% -10%,rgba(119,149,86,.35),transparent 60%),radial-gradient(820px 520px at 110% 110%,rgba(90,130,220,.22),transparent 60%),#0e1113;color:#eef1f4;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans KR",sans-serif}
+.wrap{width:min(1080px,94vw);padding:26px 0 40px}
+.top h1{margin:0;font-size:clamp(24px,4vw,36px);letter-spacing:-.02em}
+.top p{margin:6px 0 18px;color:#a9b4be}
+.layout{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.board-frame{position:relative;padding:12px;border-radius:18px;background:linear-gradient(145deg,#3a332c,#241f1b);box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(92vw,560px);aspect-ratio:1;border-radius:10px;overflow:hidden}
+.sq{position:relative;aspect-ratio:1;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent}
+.sq.light{background:#eeeed2}.sq.dark{background:#769656}
+.sq.last{background-image:linear-gradient(rgba(255,214,64,.55),rgba(255,214,64,.55))}
+.sq.selected{background-image:linear-gradient(rgba(255,214,64,.75),rgba(255,214,64,.75));box-shadow:inset 0 0 0 4px rgba(0,0,0,.35)}
+.sq.check{background-image:radial-gradient(circle,rgba(255,70,70,.95) 0%,rgba(255,70,70,.45) 62%,transparent 75%)}
+.sq .dot{position:absolute;width:28%;height:28%;border-radius:50%;background:rgba(20,40,20,.28);pointer-events:none}
+.sq .ring{position:absolute;inset:3%;border-radius:50%;border:4px solid rgba(20,40,20,.38);pointer-events:none}
+.coord{position:absolute;font-size:11px;font-weight:700;line-height:1;pointer-events:none}
+.coord.rank{top:4px;left:4px}.coord.file{bottom:4px;right:4px}
+.light .coord{color:#769656}.dark .coord{color:#eeeed2}
+.piece{font-size:clamp(24px,6.5vw,46px);line-height:1;pointer-events:none}
+.piece.w{color:#fff;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.85)}
+.piece.b{color:#161616;text-shadow:0 1px 1px rgba(255,255,255,.4)}
+.promo{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:18px;background:rgba(10,12,14,.62);backdrop-filter:blur(5px)}
+.promo p{margin:0;font-weight:700}
+.promo-btns{display:flex;gap:10px}
+.promo-btns button{width:64px;height:64px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);cursor:pointer}
+.promo-btns button:hover{background:rgba(255,214,64,.35)}
+.panel{flex:1 1 230px;min-width:210px;padding:18px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.panel h2{margin:0 0 12px;font-size:18px}
+.turn{display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);margin-bottom:14px}
+.caps{font-size:15px;line-height:1.9;margin-bottom:16px}
+.caps .lab{color:#a9b4be;font-size:12px;letter-spacing:.04em}
+.mini-w{color:#fff;text-shadow:0 1px 2px #000}
+.mini-b{color:#111;text-shadow:0 0 3px rgba(255,255,255,.9)}
+.btns{display:flex;flex-direction:column;gap:10px}
+.btn{appearance:none;border:0;border-radius:999px;padding:12px 16px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(180deg,#86a860,#769656);box-shadow:0 6px 16px rgba(0,0,0,.3);cursor:pointer;transition:transform .12s,box-shadow .12s,opacity .12s}
+.btn:hover:not(:disabled){transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18)}
+.hint{color:#a9b4be;font-size:13px;line-height:1.6;margin:16px 0 0}
+@media(max-width:640px){.layout{flex-direction:column;align-items:center}.panel{width:min(92vw,560px)}}

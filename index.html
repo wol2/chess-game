@@ -2,11 +2,40 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <title>간단한 체스</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>체스</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="board"></div>
+    <main class="wrap">
+        <header class="top">
+            <h1>♞ 체스</h1>
+            <p id="status">기물을 불러오는 중…</p>
+        </header>
+        <div class="layout">
+            <div class="board-frame">
+                <div id="board"></div>
+                <div id="promo" class="promo" hidden>
+                    <p>승격할 기물을 선택하세요</p>
+                    <div id="promoBtns" class="promo-btns"></div>
+                </div>
+            </div>
+            <aside class="panel">
+                <h2>게임</h2>
+                <div class="turn"><span>현재 차례</span><strong id="turnLabel">-</strong></div>
+                <div class="caps">
+                    <div><span class="lab">백이 잡은 기물</span><br><span id="capW">-</span></div>
+                    <div><span class="lab">흑이 잡은 기물</span><br><span id="capB">-</span></div>
+                </div>
+                <div class="btns">
+                    <button class="btn" id="newBtn" type="button">새 게임</button>
+                    <button class="btn ghost" id="undoBtn" type="button">무르기</button>
+                    <button class="btn ghost" id="flipBtn" type="button">보드 뒤집기</button>
+                </div>
+                <p class="hint">기물을 클릭하면 이동 가능한 칸이 점/링으로 표시됩니다. 상대 기물이 있는 칸을 클릭하면 잡습니다. 체크·체크메이트·캐슬링·앙파상·승격 규칙을 적용했습니다.</p>
+            </aside>
+        </div>
+    </main>
     <script src="script.js"></script>
 </body>
 </html>
