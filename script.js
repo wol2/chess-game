@@ -132,14 +132,13 @@ function findLegalMove(s, from, to) { return legalMoves(s, from).find(m => m.to 
 
 function initUI() {
   let state = initialState();
-  let selected = null, selectedMoves = [], lastMove = null, promoPending = null, flipped = false;
-  const history = [];
+  let selected = null, selectedMoves = [], lastMove = null, promoPending = null, flipped = false, started = false;
   const boardEl = document.getElementById("board");
   const statusEl = document.getElementById("status");
   const turnEl = document.getElementById("turnLabel");
   const capWEl = document.getElementById("capW");
   const capBEl = document.getElementById("capB");
-  const undoBtn = document.getElementById("undoBtn");
+  const flipBtn = document.getElementById("flipBtn");
   const promoEl = document.getElementById("promo");
   const promoBtns = document.getElementById("promoBtns");
   const capHTML = (list, cls) => list.length
@@ -177,11 +176,11 @@ function initUI() {
     const diff = state.cap.w.reduce((a, t) => a + VALUES[t], 0) - state.cap.b.reduce((a, t) => a + VALUES[t], 0);
     capWEl.innerHTML = capHTML(state.cap.w, "mini-b") + (diff > 0 ? ` <b>+${diff}</b>` : "");
     capBEl.innerHTML = capHTML(state.cap.b, "mini-w") + (diff < 0 ? ` <b>+${-diff}</b>` : "");
-    undoBtn.disabled = !history.length;
+    flipBtn.disabled = started;
   }
 
   function commit(m) {
-    history.push({ s: JSON.stringify(state), last: lastMove });
+    started = true;
     applyMove(state, m);
     lastMove = { from: m.from, to: m.to };
     selected = null; selectedMoves = []; promoPending = null; promoEl.hidden = true;
@@ -216,13 +215,9 @@ function initUI() {
   }
 
   document.getElementById("newBtn").addEventListener("click", () => {
-    state = initialState(); history.length = 0; selected = null; selectedMoves = []; lastMove = null; promoPending = null; promoEl.hidden = true; render();
+    state = initialState(); started = false; selected = null; selectedMoves = []; lastMove = null; promoPending = null; promoEl.hidden = true; render();
   });
-  undoBtn.addEventListener("click", () => {
-    const h = history.pop(); if (!h) return;
-    state = JSON.parse(h.s); lastMove = h.last; selected = null; selectedMoves = []; promoPending = null; promoEl.hidden = true; render();
-  });
-  document.getElementById("flipBtn").addEventListener("click", () => { flipped = !flipped; render(); });
+  flipBtn.addEventListener("click", () => { if (started) return; flipped = !flipped; render(); });
   render();
 }
 if (typeof module !== "undefined") module.exports = { initialState, legalMoves, allLegal, applyMove, gameStatus, findLegalMove, sqIndex, isAttacked };
