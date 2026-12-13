@@ -8,10 +8,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./browser": {
+      "types": "./dist/engine.d.ts",
+      "default": "./dist/engine.browser.js"
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/browser.mjs",
     "test": "tsx test/engine.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.check.json"
   },

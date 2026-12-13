@@ -54,7 +54,7 @@ export default function App() {
   }
   function toggleMusic() {
     player.loop = true;
-    if (musicOn) player.pause(); else player.play();
+    if (musicOn) player.pause(); else player.play(); // expo-audio has pause()
     setMusicOn(!musicOn);
   }
 

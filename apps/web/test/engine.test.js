@@ -2,9 +2,12 @@
 "use strict";
 const assert = require("assert");
 const fs = require("fs"), path = require("path");
-const M = require("../script.js");
+const M = require("../../../packages/engine/dist/engine.js");
 const { initialState, allLegal, applyMove, gameStatus, findLegalMove, sqIndex, applyLan, insufficientMaterial, cloneState, legalMoves } = M;
-assert(M.applyLan && M.insufficientMaterial, "web engine exports applyLan/insufficientMaterial");
+assert(M.applyLan && M.insufficientMaterial, "shared engine exports applyLan/insufficientMaterial");
+const uiJs = fs.readFileSync(path.join(__dirname, "..", "script.js"), "utf8");
+assert(/window\.ChessEngine/.test(uiJs) && !/function initialState\(/.test(uiJs), "web UI uses shared engine, no duplicate rules");
+assert(fs.existsSync(path.join(__dirname, "..", "dist", "engine.js")), "web dist has engine.js");
 function play(s, lan, promo) { const m = findLegalMove(s, sqIndex(lan.slice(0,2)), sqIndex(lan.slice(2,4))); assert(m, "illegal "+lan); if (promo) m.promoType = promo; applyMove(s, m); }
 let s = initialState();
 assert.strictEqual(allLegal(s).length, 20, "initial legal move count");

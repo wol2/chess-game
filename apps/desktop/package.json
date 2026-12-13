@@ -4,10 +4,13 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','style.css','script.js','bgm.mp3'])fs.copyFileSync('../web/'+f,'dist/'+f);console.log('desktop built')\"",
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','style.css','script.js','bgm.mp3'])fs.copyFileSync('../web/'+f,'dist/'+f);fs.copyFileSync('../../packages/engine/dist/engine.browser.js','dist/engine.js');console.log('desktop built')\"",
     "start": "python3 -m http.server 8001 --directory dist",
     "test": "node test/smoke.js",
     "typecheck": "node -e \"console.log('desktop typecheck n/a (vanilla)')\""
   },
-  "devDependencies": {}
+  "devDependencies": {},
+  "dependencies": {
+    "@chess/engine": "*"
+  }
 }
