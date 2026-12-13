@@ -32,6 +32,7 @@ jobs:
       - run: npm ci
       - run: npx turbo run build --filter=@chess/web
       - uses: actions/configure-pages@v5
+      - run: ls -la www && head -c 200 www/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: www
