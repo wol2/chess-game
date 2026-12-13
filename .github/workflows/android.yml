@@ -9,7 +9,9 @@ on:
       - "capacitor.config.json"
       - ".github/workflows/android.yml"
 permissions:
-  contents: read
+  contents: write
+  pages: write
+  id-token: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -45,3 +47,13 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+      - name: Publish APK link on GitHub Pages
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk www/chess-game.apk
+          test -f www/chess-game.apk
+          ls -lh www/chess-game.apk
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: www
+      - uses: actions/deploy-pages@v4
