@@ -1,0 +1,1 @@
+{"name":"chess-game","version":"1.0.0","private":true,"type":"commonjs","scripts":{"test":"node test.js","cap:sync":"npx cap sync"},"devDependencies":{"@capacitor/cli":"^7.0.0"},"dependencies":{"@capacitor/android":"^7.0.0","@capacitor/core":"^7.0.0","@capacitor/ios":"^7.0.0"}}

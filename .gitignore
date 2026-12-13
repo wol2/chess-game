@@ -1,0 +1,8 @@
+node_modules/
+.npm-cache/
+android/app/build/
+android/app/src/main/assets/public/
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
