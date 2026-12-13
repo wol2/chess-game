@@ -1,8 +1,23 @@
 apply plugin: 'com.android.application'
 
+// Release signing: set env vars ANDROID_KEYSTORE / ANDROID_KEY_ALIAS /
+// ANDROID_STORE_PASSWORD / ANDROID_KEY_PASSWORD (see STORE-BUILD.md). Unsigned locally is fine.
+def releaseKeystore = System.getenv("ANDROID_KEYSTORE")
+def hasReleaseKey = releaseKeystore && new File(releaseKeystore).exists()
+
 android {
     namespace "com.local.chess"
     compileSdk rootProject.ext.compileSdkVersion
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv("ANDROID_STORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
     defaultConfig {
         applicationId "com.local.chess"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -20,6 +35,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (hasReleaseKey) signingConfig signingConfigs.release
         }
     }
 }

@@ -12,3 +12,7 @@ dist/
 ios/
 dist-web/
 www/
+.env
+*.keystore
+*.jks
+keystore.properties
