@@ -1,5 +1,5 @@
 {
-  "name": "chess-game-react",
+  "name": "chess-game",
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
@@ -24,7 +24,11 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "test": "node test.js",
+    "server": "npm --prefix server run dev",
+    "server:test": "npm --prefix server test",
+    "typecheck": "tsc --noEmit"
   },
   "private": true
 }

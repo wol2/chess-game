@@ -33,3 +33,18 @@ cd server && npm test                     # 엔진 테스트 (Fool's mate, 앙�
 
 - 음악: Debussy — Clair de lune (Public domain, Internet Archive), `assets/bgm.mp3`
 - 기물은 유니코드 글리프를 사용합니다 (SVG 에셋 없음).
+
+## 한 폴더 정리 (2026-12)
+
+웹 배포본·Expo 앱·서버·Capacitor를 모두 이 루트에서 다룹니다.
+
+```
+chess-game/
+├─ index.html / script.js / style.css / bgm.mp3   # GitHub Pages 웹 배포본
+├─ App.tsx / index.ts / src/engine.ts             # Expo (React+TS) 앱
+├─ server/                                          # Node+TS 백엔드 (npm run server)
+├─ android/ + www/ + capacitor.config.json         # Capacitor Android
+└─ assets/                                          # Expo 아이콘 + bgm.mp3
+```
+
+실행: `npm start` (앱) · `npm run server` (백엔드) · `npm test` (웹 엔진) · `npm run typecheck`
