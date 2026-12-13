@@ -12,6 +12,7 @@ const idx = (r, c) => r * 8 + c;
 const rowOf = i => Math.floor(i / 8), colOf = i => i % 8;
 const opp = c => c === "w" ? "b" : "w";
 const sqIndex = name => idx(8 - parseInt(name[1], 10), FILES.indexOf(name[0]));
+const sqName = i => `${FILES[colOf(i)]}${8 - rowOf(i)}`;
 
 function initialState() {
   const b = Array(64).fill(null);
@@ -123,13 +124,40 @@ function allLegal(s) {
   for (let i = 0; i < 64; i++) if (s.b[i] && s.b[i].c === s.turn) out.push(...legalMoves(s, i));
   return out;
 }
+function insufficientMaterial(s) {
+  const minors = [];
+  for (let i = 0; i < 64; i++) {
+    const p = s.b[i]; if (!p || p.t === "k") continue;
+    if (p.t === "p" || p.t === "r" || p.t === "q") return false;
+    minors.push({ p, i });
+  }
+  if (minors.length <= 1) return true;
+  if (minors.every(m => m.p.t === "b")) {
+    const c = (rowOf(minors[0].i) + colOf(minors[0].i)) % 2;
+    return minors.every(m => (rowOf(m.i) + colOf(m.i)) % 2 === c);
+  }
+  return false;
+}
 function gameStatus(s) {
   const check = isAttacked(s.b, findKing(s.b, s.turn), opp(s.turn));
+  if (insufficientMaterial(s)) return { over: true, winner: null, check };
   if (allLegal(s).length === 0) return check ? { over: true, winner: opp(s.turn), check } : { over: true, winner: null, check };
   return { over: false, winner: null, check };
 }
 function findLegalMove(s, from, to) { return legalMoves(s, from).find(m => m.to === to); }
 
+function applyLan(s, lan, promoType) {
+  const m = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(lan);
+  if (!m) return false;
+  const want = promoType || m[3];
+  if (want && !['q','r','b','n'].includes(want)) return false;
+  if (promoType && m[3] && promoType !== m[3]) return false;
+  const found = findLegalMove(s, sqIndex(m[1]), sqIndex(m[2]));
+  if (!found || !!found.promo !== !!want) return false;
+  if (want) found.promoType = want;
+  applyMove(s, found);
+  return true;
+}
 function initUI() {
   let state = initialState();
   let selected = null, selectedMoves = [], lastMove = null, promoPending = null, flipped = false, started = false;
@@ -185,7 +213,7 @@ function initUI() {
     const name = state.turn === "w" ? "백" : "흑";
     turnEl.textContent = st.over ? "종료" : name;
     statusEl.textContent = st.over
-      ? (st.winner ? `체크메이트! ${st.winner === "w" ? "백" : "흑"}이 승리했습니다.` : "무승부입니다 (스테일메이트).")
+      ? (st.winner ? `체크메이트! ${st.winner === "w" ? "백" : "흑"}이 승리했습니다.` : "무승부입니다 .")
       : `${name}의 차례입니다.${st.check ? " 체크!" : ""}`;
     const diff = state.cap.w.reduce((a, t) => a + VALUES[t], 0) - state.cap.b.reduce((a, t) => a + VALUES[t], 0);
     capWEl.innerHTML = capHTML(state.cap.w, "mini-b") + (diff > 0 ? ` <b>+${diff}</b>` : "");
@@ -235,5 +263,5 @@ function initUI() {
   musicBtn.addEventListener("click", toggleMusic);
   render();
 }
-if (typeof module !== "undefined") module.exports = { initialState, legalMoves, allLegal, applyMove, gameStatus, findLegalMove, sqIndex, isAttacked };
+if (typeof module !== "undefined") module.exports = { initialState, legalMoves, allLegal, applyMove, gameStatus, findLegalMove, sqIndex, isAttacked, insufficientMaterial, cloneState, sqName, applyLan };
 if (typeof document !== "undefined") initUI();

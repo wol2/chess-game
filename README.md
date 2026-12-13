@@ -1,50 +1,44 @@
-# ♞ 체스 — React + TypeScript (Expo) / Node.js + TypeScript
+# ♞ 체스 — 모노레포 (웹 · 앱 · 데스크탑 · 서버)
 
-한 저장소 루트(`/Users/chris-pc/workspaces/chess-game`)에서 웹·네이티브 앱·백엔드를 함께 다룹니다.
-
-| 영역 | 경로 | 설명 |
-|---|---|---|
-| 프론트엔드 | `App.tsx`, `src/engine.ts` | Expo (React Native + TS). 웹/ iOS / Android 공용 화면. 체스 규칙 엔진은 순수 TS라 서버와 공유 |
-| 백엔드 | `server/` | Node.js + TypeScript + Express. 방 생성/이동 검증 API (LAN 방식) |
-| 레거시 웹 | `index.html`, `script.js`, `style.css` | GitHub Pages 기존 배포본. 새 웹 배포 쓰려면 아래 참조 |
-
-## 실행
-
-```bash
-# 프론트 (Expo Go / 웹)
-npm start            # 개발 서버
-npm run web          # 브라우저
-npx tsc --noEmit     # 타입체크
-
-# 백엔드
-cd server && npm install && npm run dev   # http://localhost:4000
-cd server && npm test                     # 엔진 테스트 (Fool's mate, 앙파상, 캐슬링, 불법수 거부)
-```
-
-백엔드 API: `POST /rooms` 방 만들기 · `GET /rooms/:id` 상태/합법수 힌트 · `POST /rooms/:id/moves {"lan":"e2e4"}` · `GET /health`
-
-## 배포
-
-- **웹**: `npx expo export --platform web --output-dir dist-web` 결과물을 정적 호스팅에 올리세요. (기존 Pages는 루트 레거시 파일을 그대로 서빙 중)
-- **네이티브 스토어**: Expo 방식 — `eas build` (EAS 계정 필요). 기존 Capacitor Android 프로젝트는 `android/`에 그대로 남아 있습니다. 제출 절차는 `STORE-BUILD.md` 참조.
-- **백엔드**: `cd server && npm run build && npm start` (PORT 환경변수, 기본 4000)
-
-## 주의
-
-- 음악: Debussy — Clair de lune (Public domain, Internet Archive), `assets/bgm.mp3`
-- 기물은 유니코드 글리프를 사용합니다 (SVG 에셋 없음).
-
-## 한 폴더 정리 (2026-12)
-
-웹 배포본·Expo 앱·서버·Capacitor를 모두 이 루트에서 다룹니다.
+npm workspaces + Turborepo 단일 저장소. 공유 체스 엔진은 `packages/engine` 하나만 쓰고, 웹/모바일/서버가 `@chess/engine`으로 import한다.
 
 ```
 chess-game/
-├─ index.html / script.js / style.css / bgm.mp3   # GitHub Pages 웹 배포본
-├─ App.tsx / index.ts / src/engine.ts             # Expo (React+TS) 앱
-├─ server/                                          # Node+TS 백엔드 (npm run server)
-├─ android/ + www/ + capacitor.config.json         # Capacitor Android
-└─ assets/                                          # Expo 아이콘 + bgm.mp3
+├─ package.json / turbo.json / package-lock.json   # 루트 (workspaces: apps/*, packages/*)
+├─ packages/engine/    @chess/engine (TS, 순수 규칙 엔진)
+├─ apps/web/           @chess/web (정적 웹, GitHub Pages 배포본)
+├─ apps/mobile/        @chess/mobile (Expo/React Native + TS)
+├─ apps/desktop/       @chess/desktop (웹 자산 셸, dist로 복사)
+├─ apps/server/        @chess/server (Node+TS+Express, 메모리 룸 API)
+├─ android/            Capacitor Android (com.local.chess) — www/를 감쌈
+└─ www/                @chess/web 빌드 결과 (Pages 아티팩트, Capacitor webDir)
 ```
 
-실행: `npm start` (앱) · `npm run server` (백엔드) · `npm test` (웹 엔진) · `npm run typecheck`
+## 실행 / 검증
+
+```bash
+npm install
+npm run test:all    # turbo build + test + typecheck (전체 5개 패키지)
+npm run smoke       # 브라우저 스모크 (www / desktop dist / Expo dist-web) — Chrome 필요
+npm run web         # 웹 개발 서버 (apps/web, :8000)
+npm run mobile      # Expo 개발 서버
+npm run server      # API 서버 (apps/server, :4000)
+```
+
+개별: `npm --prefix apps/web test` · `npm --prefix packages/engine test` · `npx turbo run build --filter=@chess/web`
+
+## 배포
+
+- **웹 (GitHub Pages)**: `.github/workflows/pages.yml` — `apps/web/**` 변경 시 `www/`를 빌드해 배포. URL: https://wol2.github.io/chess-game/
+- **Android**: `www/`를 Capacitor가 감쌈. `npm run build --filter=@chess/web` 후 `./android/gradlew -p android assembleDebug` (JDK 21 + Android SDK 필요, 절차는 STORE-BUILD.md)
+- **백엔드**: `npm --prefix apps/server run build && npm --prefix apps/server run start` (PORT, 기본 4000)
+
+## API (서버)
+
+`GET /health` · `POST /rooms` · `GET /rooms/:id` · `POST /rooms/:id/moves {"lan":"e2e4"}` (승격은 `e7e8q` 또는 `promoType`)
+
+## 주의
+
+- 음악: Debussy — Clair de lune (Public domain), `apps/web/bgm.mp3` / `apps/mobile/assets/bgm.mp3`
+- 기물은 유니코드 글리프. 보드 뒤집기는 게임 시작 후 잠금, 무르기(undo)는 없음.
+- iOS: Xcode/CocoaPods 환경에서 `apps/mobile` Expo 프로젝트로 빌드 (이 저장소에는 ios/ 없음).

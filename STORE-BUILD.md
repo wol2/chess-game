@@ -2,8 +2,8 @@
 
 ## 웹 (GitHub Pages)
 배포 URL: https://wol2.github.io/chess-game/
-루트 파일(index.html, script.js, style.css, bgm.mp3)을 그대로 서빙합니다.
-Capacitor용 웹 에셋 사본은 `www/` 입니다. 웹을 수정하면 `cp index.html style.css script.js bgm.mp3 www/` 후 `npx cap sync` 하세요.
+`.github/workflows/pages.yml`가 `apps/web`을 `www/`로 빌드해 서빙합니다.
+Capacitor용 웹 에셋도 같은 `www/` 입니다. 웹을 수정하면 `npm run build --filter=@chess/web` 후 `npx cap sync` 하세요.
 
 ## Android (Google Play)
 - 프로젝트: `android/` (Capacitor 7, appId `com.local.chess`, 앱 이름 "체스")

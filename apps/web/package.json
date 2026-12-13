@@ -1,0 +1,12 @@
+{
+  "name": "@chess/web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('../../www',{recursive:true});fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','style.css','script.js','bgm.mp3']){fs.copyFileSync(f,'../../www/'+f);fs.copyFileSync(f,'dist/'+f);}console.log('web built')\"",
+    "test": "node test/engine.test.js",
+    "dev": "python3 -m http.server 8000"
+  },
+  "devDependencies": {}
+}

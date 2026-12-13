@@ -6,21 +6,22 @@
 
 | 영역 | 파일 |
 |---|---|
-| 바닐라 웹 (배포본) | `index.html`, `style.css`, `script.js` (엔진+UI, 약 239줄), `test.js`, `bgm.mp3` |
-| React Native / Expo | `App.tsx`, `index.ts`, `src/engine.ts`, `app.json`, `assets/bgm.mp3`, `package.json` (expo ~58.1.3, react 19.3, react-native 0.88.2) |
-| 서버 | `server/src/index.ts` (Express+TS, 메모리 룸, 포트 4000), `server/test/engine.test.ts` |
-| Capacitor | `capacitor.config.json` (`webDir: www`), `www/` (웹 자산 복사본), `android/` |
+| 바닐라 웹 (배포본) | `apps/web/index.html`, `apps/web/style.css`, `apps/web/script.js`, `apps/web/test/engine.test.js`, `apps/web/bgm.mp3` |
+| React Native / Expo | `apps/mobile/App.tsx`, `apps/mobile/index.ts`, `apps/mobile/app.json`, `apps/mobile/assets/`, `apps/mobile/package.json` (expo ~58.1.3). 엔진은 `@chess/engine` import |
+| 서버 | `apps/server/src/index.ts` (Express+TS, 메모리 룸, 포트 4000), `apps/server/test/` |
+| Capacitor | `capacitor.config.json` (`webDir: www`), `www/` (`@chess/web` 빌드 결과), `android/` |
 
 ## 실행 · 테스트
 
 ```bash
-node test.js              # 바닐라 엔진 테스트 -> "ok"
+node apps/web/test/engine.test.js   # 바닐라 엔진 테스트 -> "web ok"
 python3 -m http.server 8000   # 웹 실행
 npx expo start            # RN 개발 서버 (npm 스크립트: web/android/ios)
 npx tsc --noEmit          # 타입 검사
-npm --prefix server test  # TS 엔진 테스트 -> "engine ok"
-npm --prefix server run dev   # API 서버 http://localhost:4000
-npm --prefix server run build # tsc 빌드
+npm --prefix apps/server test  # TS 엔진 테스트 -> "engine ok"
+npm --prefix apps/server run dev   # API 서버 http://localhost:4000
+npm --prefix apps/server run build # tsc 빌드
+npm run test:all           # 전체 모노레포 build+test+typecheck
 ```
 
 - `style.css`/`script.js`를 수정하면 `index.html`의 `?v=N`을 올려 Pages 캐시를 깬다.
@@ -28,7 +29,7 @@ npm --prefix server run build # tsc 빌드
 
 ## 규칙
 
-- 엔진 패리티: `script.js`가 원본이다. 엔진은 DOM-free로 유지하고 `typeof module` 가드로 export, UI는 `typeof document` 가드 뒤에 둔다 (`test.js`가 이 분리에 의존). `src/engine.ts`는 그 TS 포팅으로 `App.tsx`와 서버가 함께 쓴다. 규칙을 바꾸면 양쪽에 모두 반영하고 두 테스트를 모두 돌린다.
+- 엔진 패리티: `apps/web/script.js`가 원본이다 (엔진 로직), TS 포팅은 `packages/engine/src/engine.ts`. 엔진은 DOM-free로 유지하고 `typeof module` 가드로 export, UI는 `typeof document` 가드 뒤에 둔다 (`test.js`가 이 분리에 의존). `packages/engine`이 TS 원본으로 `apps/mobile`과 `apps/server`가 `@chess/engine`으로 함께 쓴다. 규칙을 바꾸면 양쪽에 모두 반영하고 두 테스트를 모두 돌린다.
 - 표기: 칸 index는 `row*8+col`, row 0 = rank 8. 기물은 `{t, c}`. 헬퍼 `idx`, `opp`, `sqIndex`, `sqName`. 수는 LAN 표기(`e2e4`), 테스트는 `play(s, "e2e4")` / `applyLan`, 세 번째 인자는 승격 기물.
 - 스타일: `script.js`는 `"use strict"`, 2칸 들여쓰기, 세미콜론, `camelCase` 함수와 `UPPER_SNAKE` 상수. `style.css`는 한 규칙을 한 줄에. `index.html`은 4칸 들여쓰기, 한국어 UI (`lang="ko"`). 앱 보드는 유니코드 글리프를 쓰고 별도 SVG 라이브러리를 넣지 않는다.
 - `www/`는 생성된 복사본이다. 직접 고치지 말고 원본 웹 파일을 고친 뒤 Capacitor sync로 갱신한다. `android/`의 빌드 산출물도 손대지 않으며, 네이티브 설정은 `app.json` / `capacitor.config.json`에서 한다.

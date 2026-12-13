@@ -1,5 +1,5 @@
 import assert from "assert";
-import { initialState, allLegal, gameStatus, applyLan } from "../../src/engine";
+import { initialState, allLegal, gameStatus, applyLan } from "@chess/engine";
 
 let s = initialState();
 assert.strictEqual(allLegal(s).length, 20, "initial legal move count");

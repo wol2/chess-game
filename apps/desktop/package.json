@@ -1,0 +1,13 @@
+{
+  "name": "@chess/desktop",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});for(const f of ['index.html','style.css','script.js','bgm.mp3'])fs.copyFileSync('../web/'+f,'dist/'+f);console.log('desktop built')\"",
+    "start": "python3 -m http.server 8001 --directory dist",
+    "test": "node test/smoke.js",
+    "typecheck": "node -e \"console.log('desktop typecheck n/a (vanilla)')\""
+  },
+  "devDependencies": {}
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@chess/engine",
+  "version": "1.0.0",
+  "type": "commonjs",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "tsx test/engine.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "tsx": "^4.19.0",
+    "@types/node": "^22.0.0"
+  }
+}

@@ -5,7 +5,7 @@ import { StatusBar } from "expo-status-bar";
 import {
   FILES, GLYPH, VALUES, cloneState, findLegalMove, gameStatus, initialState,
   legalMoves, applyMove, type GameState, type Move, type PieceType,
-} from "./src/engine";
+} from "@chess/engine";
 
 // Plain RN styles (web + native). Board uses Unicode glyphs — no native SVG dependency.
 const bgmSource = require("./assets/bgm.mp3");
@@ -26,7 +26,7 @@ export default function App() {
   const diff = state.cap.w.reduce((a, t) => a + VALUES[t], 0) - state.cap.b.reduce((a, t) => a + VALUES[t], 0);
   const turnName = state.turn === "w" ? "백" : "흑";
   const statusText = status.over
-    ? status.winner ? `체크메이트! ${status.winner === "w" ? "백" : "흑"}이 승리했습니다.` : "무승부입니다 (스테일메이트)."
+    ? status.winner ? `체크메이트! ${status.winner === "w" ? "백" : "흑"}이 승리했습니다.` : "무승부입니다."
     : `${turnName}의 차례입니다.${status.check ? " 체크!" : ""}`;
 
   function commit(m: Move) {

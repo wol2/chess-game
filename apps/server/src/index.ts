@@ -1,6 +1,6 @@
 import cors from "cors";
 import express, { type Request, type Response } from "express";
-import { applyLan, gameStatus, initialState, legalMoves, sqName, type GameState } from "../../src/engine";
+import { applyLan, gameStatus, initialState, legalMoves, sqName, type GameState } from "@chess/engine";
 
 const app = express();
 app.use(cors());

@@ -130,9 +130,24 @@ export function allLegal(s: GameState): Move[] {
   for (let i = 0; i < 64; i++) { const pc = s.b[i]; if (pc && pc.c === s.turn) out.push(...legalMoves(s, i)); }
   return out;
 }
+export function insufficientMaterial(s: GameState): boolean {
+  const minors: { p: Piece; i: number }[] = [];
+  for (let i = 0; i < 64; i++) {
+    const p = s.b[i]; if (!p || p.t === "k") continue;
+    if (p.t === "p" || p.t === "r" || p.t === "q") return false;
+    minors.push({ p, i });
+  }
+  if (minors.length <= 1) return true;
+  if (minors.every(m => m.p.t === "b")) {
+    const c = (rowOf(minors[0].i) + colOf(minors[0].i)) % 2;
+    return minors.every(m => (rowOf(m.i) + colOf(m.i)) % 2 === c);
+  }
+  return false;
+}
 export function gameStatus(s: GameState): { over: boolean; winner: Color | null; check: boolean; kingSq: number } {
   const kingSq = findKing(s.b, s.turn);
   const check = isAttacked(s.b, kingSq, opp(s.turn));
+  if (insufficientMaterial(s)) return { over: true, winner: null, check, kingSq };
   if (allLegal(s).length === 0) return check ? { over: true, winner: opp(s.turn), check, kingSq } : { over: true, winner: null, check, kingSq };
   return { over: false, winner: null, check, kingSq };
 }
@@ -141,10 +156,14 @@ export function findLegalMove(s: GameState, from: number, to: number): Move | un
 }
 /** LAN(예: e2e4) → 적용. 없으면 false. 서버 검증/테스트 공용. */
 export function applyLan(s: GameState, lan: string, promoType?: PieceType): boolean {
-  if (!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(lan)) return false;
-  const m = findLegalMove(s, sqIndex(lan.slice(0, 2)), sqIndex(lan.slice(2, 4)));
+  const m = /^([a-h][1-8])([a-h][1-8])([qrbn])?$/.exec(lan);
   if (!m) return false;
-  if (promoType) m.promoType = promoType;
-  applyMove(s, m);
+  const want = (promoType ?? m[3]) as PieceType | undefined;
+  if (want && !(["q","r","b","n"] as string[]).includes(want)) return false;
+  if (promoType && m[3] && promoType !== m[3]) return false;
+  const found = findLegalMove(s, sqIndex(m[1]), sqIndex(m[2]));
+  if (!found || !!found.promo !== !!want) return false;
+  if (want) found.promoType = want;
+  applyMove(s, found);
   return true;
 }

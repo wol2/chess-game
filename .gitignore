@@ -1,5 +1,6 @@
 node_modules/
 .npm-cache/
+.turbo/
 android/app/build/
 android/app/src/main/assets/public/
 android/.gradle/
@@ -8,8 +9,6 @@ android/local.properties
 *.aab
 dist/
 .expo/
-server/node_modules/
-server/dist/
 ios/
 dist-web/
-
+www/
